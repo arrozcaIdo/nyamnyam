@@ -9,11 +9,9 @@ const OY = 4;
 
 const TO_NAME = "You";
 const CELEBRATION_TEXT = "HAPPY 2ND!!!";
-const SIGNATURE = "this is what happens when i hyperfixate/get bored lmao · 2026";
+const SIGNATURE = "HAPPY TWO MONTHS WITH YOU! Here's to more months of love and happiness together. nyam!";
 const MESSAGES = [
-  "Happy 2nd!! If I had a single flower for every time I think about you, I could walk forever in my garden.",
-  "A flower cannot blossom without sunshine, and a person cannot live without love.",
-  "no water, no sunlight, just a little javascript & ascii",
+  "Happy 2nd!! being #broke, i knew na i couldn't get you fresh flowers this time. \n I hope na you like this virtual bouquet hehehe. I love you!\n I love YOU. YOU YOU YOU. everything about you. \n pano ako di maf-fall sayo kung apaka sweet mo, caring, at maeffort! \n ikaw ah! i love spending time with you. kahit presence mo lang masaya na ako. \n alam kong lagi mo tinatanong tas sagot ko lng din lagi 'syempre, baby kita. ikaw na yan e' BUT I DOOO MEAN THAT! \n like, ikaw na yan!!! what is there not to like and love about my babybaby. \n parang ambilis lang ng dalawang buwan. here's to many many manyy more pa hehehe. \n i LOVE YOUU!!!!"
 ];
 
 // Envelope & Transition Timings
@@ -49,23 +47,23 @@ const RADIAL = { [LILY]: 1.05, [SUN]: 1.01, [TULIP]: 1.07, [DAISY]: 0.99 };
 
 const FLOWER_INFO = {
   [LILY]: {
-    name: "Green Lily",
-    meaning: "Renewal, pure affection, and fresh beginnings growing stronger together.",
+    name: "Lily (Green!!!)",
+    meaning: "'I dare you to love me.' I remember nung sinabi ko yun while watching the movie tapos umagree ka \n hehehe cute mo. thank you kasi you did dare to",
     accent: "#c5ed77",
   },
   [SUN]: {
     name: "Sunflower",
-    meaning: "Adoration, warmth, and unwavering loyalty — always turning toward your light.",
+    meaning: "I like this flower for you kasi to me this alone encompasses ung \n essence ng mga thumbelina bouquets. bright and cheery, like you",
     accent: "#ffd60a",
   },
   [TULIP]: {
-    name: "Pink Tulip",
-    meaning: "Caring, tenderness, and deep happiness in every moment we share.",
+    name: "Tulip",
+    meaning: "sabi ng google this symbolizes 'affection, care, happiness, and good wishes' \n all of which i feel for you and how i want you to feel din for me. \n tulips are refrigerated, may brace pa para di tumuklap kasi thats how fragile they are \n alam kong sating dalawa ako ung physically fragile but i, too, want \n to treat you with the gentle loving care as people do tulips",
     accent: "#f0adc0",
   },
   [DAISY]: {
-    name: "White Daisy",
-    meaning: "True devotion, innocence, and a love that stays bright and honest.",
+    name: "Daisy",
+    meaning: "same with the sunflower. its bright and looks like sunshine. \n you, to me, feels like sunshine. you're warm, attentive, and caring. \n cute mo hehe, nurse x patient daw tau",
     accent: "#ffffff",
   },
 };
@@ -1410,7 +1408,7 @@ function drawHUD(tNow, clicked, dt) {
     ctx.fillStyle = "#c5ed77";
     ctx.shadowColor = "rgba(197, 237, 119, 0.65)";
     ctx.shadowBlur = 12;
-    ctx.fillText(`for ${TO_NAME}`, W / 2, 22);
+    ctx.fillText(`To my special girl,`, W / 2, 22);
     ctx.restore();
   }
 
