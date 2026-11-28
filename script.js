@@ -3,7 +3,7 @@ const W = 760, H = 1280;
 const CW = 7, CH = 13;
 const COLS = Math.floor(W / CW); // 108
 const ROWS = Math.floor(H / CH); // 98
-const VIEW_ROWS = 82;            // Bouquet & envelope stage height
+const VIEW_ROWS = 64;            // Upper stage height so the full message fits cleanly below
 const OX = Math.floor((W - COLS * CW) / 2);
 const OY = 4;
 
@@ -11,21 +11,21 @@ const TO_NAME = "You";
 const CELEBRATION_TEXT = "HAPPY 2ND!!!";
 const SIGNATURE = "HAPPY TWO MONTHS WITH YOU! Here's to more months of love and happiness together. nyam!";
 const MESSAGES = [
-  "Happy 2nd!! being #broke, i knew na i couldn't get you fresh flowers this time. \n I hope na you like this virtual bouquet hehehe. I love you!\n I love YOU. YOU YOU YOU. everything about you. \n pano ako di maf-fall sayo kung apaka sweet mo, caring, at maeffort! \n ikaw ah! i love spending time with you. kahit presence mo lang masaya na ako. \n alam kong lagi mo tinatanong tas sagot ko lng din lagi 'syempre, baby kita. ikaw na yan e' BUT I DOOO MEAN THAT! \n like, ikaw na yan!!! what is there not to like and love about my babybaby. \n parang ambilis lang ng dalawang buwan. here's to many many manyy more pa hehehe. \n i LOVE YOUU!!!!"
+  "Happy 2nd!! being #broke, i knew na i couldn't get you fresh flowers this time.\nI hope na you like this virtual bouquet hehehe. I love you!\nI love YOU. YOU YOU YOU. everything about you.\npano ako di maf-fall sayo kung apaka sweet mo, caring, at maeffort!\nikaw ah! i love spending time with you. kahit presence mo lang masaya na ako.\nalam kong lagi mo tinatanong tas sagot ko lng din lagi 'syempre, baby kita. ikaw na yan e' BUT I DOOO MEAN THAT!\nlike, ikaw na yan!!! what is there not to like and love about my babybaby.\nparang ambilis lang ng dalawang buwan. here's to many many manyy more pa hehehe.\ni LOVE YOUU!!!!"
 ];
 
 // Envelope & Transition Timings
 const T_ENVELOPE = 0.1, T_HEART = 0.8;
 const DT_FLAP = 0.2, DT_DISSOLVE = 1.2, DT_BOUQUET = 1.85;
 
-// Camera & Bouquet Geometry (calibrated so the entire bouquet fits cleanly without cropping)
+// Camera & Bouquet Geometry (centered in the upper stage)
 const PIVOT_Y = 0.20;
 const TOP_Y = 1.12;
 const INV_2PI = 1.0 / (2.0 * Math.PI);
 const AMBIENT = 0.36;
 const CAM_DIST = 4.6;
 const TILT_BASE = 0.26;
-const BOUQUET_SCALE = 30.5;
+const BOUQUET_SCALE = 26.5;
 
 const _L = [-0.45, 0.6, 0.66];
 const _Ln = Math.hypot(..._L);
@@ -48,22 +48,22 @@ const RADIAL = { [LILY]: 1.05, [SUN]: 1.01, [TULIP]: 1.07, [DAISY]: 0.99 };
 const FLOWER_INFO = {
   [LILY]: {
     name: "Lily (Green!!!)",
-    meaning: "'I dare you to love me.' I remember nung sinabi ko yun while watching the movie tapos umagree ka \n hehehe cute mo. thank you kasi you did dare to",
+    meaning: "'I dare you to love me.' I remember nung sinabi ko yun while watching the movie tapos umagree ka\nhehehe cute mo. thank you kasi you did dare to",
     accent: "#c5ed77",
   },
   [SUN]: {
     name: "Sunflower",
-    meaning: "I like this flower for you kasi to me this alone encompasses ung \n essence ng mga thumbelina bouquets. bright and cheery, like you",
+    meaning: "I like this flower for you kasi to me this alone encompasses ung\nessence ng mga thumbelina bouquets. bright and cheery, like you",
     accent: "#ffd60a",
   },
   [TULIP]: {
     name: "Tulip",
-    meaning: "sabi ng google this symbolizes 'affection, care, happiness, and good wishes' \n all of which i feel for you and how i want you to feel din for me. \n tulips are refrigerated, may brace pa para di tumuklap kasi thats how fragile they are \n alam kong sating dalawa ako ung physically fragile but i, too, want \n to treat you with the gentle loving care as people do tulips",
+    meaning: "sabi ng google this symbolizes 'affection, care, happiness, and good wishes'\nall of which i feel for you and how i want you to feel din for me.\ntulips are refrigerated, may brace pa para di tumuklap kasi thats how fragile they are\nalam kong sating dalawa ako ung physically fragile but i, too, want\nto treat you with the gentle loving care as people do tulips",
     accent: "#f0adc0",
   },
   [DAISY]: {
     name: "Daisy",
-    meaning: "same with the sunflower. its bright and looks like sunshine. \n you, to me, feels like sunshine. you're warm, attentive, and caring. \n cute mo hehe, nurse x patient daw tau",
+    meaning: "same with the sunflower. its bright and looks like sunshine.\nyou, to me, feels like sunshine. you're warm, attentive, and caring.\ncute mo hehe, nurse x patient daw tau",
     accent: "#ffffff",
   },
 };
@@ -119,7 +119,7 @@ const HEART = "♥";
 
 // Envelope Dimensions
 const EC = Math.floor(COLS / 2);
-const ER = 42;
+const ER = 34;
 const EW = 38;
 const EH = 15;
 const TIP = 0.58;
@@ -1147,7 +1147,8 @@ function drawBouquet3D(tNow, dt, ang) {
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const ct = Math.cos(tilt), st = Math.sin(tilt);
   const cx = COLS / 2;
-  const cy = 7 + (TOP_Y - PIVOT_Y) * scale;
+  // Centered vertically between the lowered header and the message block below
+  const cy = 6.5 + (TOP_Y - PIVOT_Y) * scale;
   const cam = { ca, sa, ct, st, cx, cy, sxs, scale };
 
   const project = (x, y, z) => {
@@ -1294,24 +1295,31 @@ window.addEventListener("keydown", (e) => {
   } else if (e.key === "r" || e.key === "R") {
     spinMul = -spinMul;
   } else if (e.key === "n" || e.key === "N") {
-    msgIdx = (msgIdx + 1) % MESSAGES.length;
-    msgStart = (performance.now() - clickTime) / 1000;
+    if (MESSAGES.length > 1) {
+      msgIdx = (msgIdx + 1) % MESSAGES.length;
+      msgStart = (performance.now() - clickTime) / 1000;
+    }
   }
 });
 
+// Respects explicit \n line breaks while wrapping long lines cleanly
 function wrapText(text, maxChars) {
-  const words = text.split(" ");
+  const paragraphs = text.split("\n");
   const lines = [];
-  let line = "";
-  for (const w of words) {
-    if ((line + " " + w).trim().length > maxChars) {
-      if (line) lines.push(line);
-      line = w;
-    } else {
-      line = (line + " " + w).trim();
+  for (const para of paragraphs) {
+    const words = para.trim().split(/\s+/);
+    let line = "";
+    for (const w of words) {
+      if (!w) continue;
+      if ((line + " " + w).trim().length > maxChars) {
+        if (line) lines.push(line);
+        line = w;
+      } else {
+        line = (line + " " + w).trim();
+      }
     }
+    if (line) lines.push(line);
   }
-  if (line) lines.push(line);
   return lines;
 }
 
@@ -1359,8 +1367,8 @@ function drawFlowerTooltip() {
   const info = FLOWER_INFO[hoveredFlower.kind];
   if (!info) return;
 
-  const lines = wrapText(info.meaning, 36);
-  const boxW = 310;
+  const lines = wrapText(info.meaning, 42);
+  const boxW = 350;
   const boxH = 44 + lines.length * 18;
 
   let tx = mouseCanvasX + 16;
@@ -1370,7 +1378,7 @@ function drawFlowerTooltip() {
   if (ty < 12) ty = mouseCanvasY + 20;
 
   ctx.save();
-  ctx.fillStyle = "rgba(12, 14, 18, 0.92)";
+  ctx.fillStyle = "rgba(12, 14, 18, 0.94)";
   ctx.strokeStyle = info.accent;
   ctx.lineWidth = 1.5;
   ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
@@ -1398,50 +1406,38 @@ function drawFlowerTooltip() {
 }
 
 function drawHUD(tNow, clicked, dt) {
-  const baseY = VIEW_ROWS * CH + 14;
+  const baseY = VIEW_ROWS * CH + 12;
 
-  // Header ("for You") once bouquet opens
+  // Lowered header ("To my special girl,") once bouquet opens
   if (clicked && dt >= DT_BOUQUET + 0.6) {
     ctx.save();
-    ctx.font = 'bold 20px "Consolas", "DejaVu Sans Mono", monospace';
+    ctx.font = 'bold 21px "Consolas", "DejaVu Sans Mono", monospace';
     ctx.textAlign = "center";
     ctx.fillStyle = "#c5ed77";
     ctx.shadowColor = "rgba(197, 237, 119, 0.65)";
     ctx.shadowBlur = 12;
-    ctx.fillText(`To my special girl,`, W / 2, 22);
+    ctx.fillText("To my special girl,", W / 2, 44);
     ctx.restore();
   }
 
-  // Rotating typewriter love notes
+  // Reading-speed typewriter reveal that stays permanently once complete (no reset)
   if (clicked && dt >= 2.4) {
-    const tt = dt - msgStart;
+    const tt = Math.max(0, dt - msgStart);
     const msg = MESSAGES[msgIdx];
-    const typeDur = msg.length / 28.0;
-    const holdDur = 3.2 + 0.03 * msg.length;
-    const eraseDur = 0.8;
+    const charsPerSec = 16.0;
+    const hi = Math.min(msg.length, Math.floor(tt * charsPerSec));
 
-    let lo = 0, hi = msg.length;
-    if (tt < typeDur) {
-      hi = Math.floor(tt * 28.0);
-    } else if (tt < typeDur + holdDur) {
-      hi = msg.length;
-    } else if (tt < typeDur + holdDur + eraseDur) {
-      lo = Math.floor(((tt - typeDur - holdDur) / eraseDur) * msg.length);
-    } else {
-      msgIdx = (msgIdx + 1) % MESSAGES.length;
-      msgStart = dt;
-    }
-
-    const visibleSlice = msg.slice(lo, hi);
-    const wrapped = wrapText(visibleSlice, 64);
+    const visibleSlice = msg.slice(0, hi);
+    const wrapped = wrapText(visibleSlice, 78);
 
     ctx.save();
-    ctx.font = '15px "Consolas", "DejaVu Sans Mono", monospace';
+    ctx.font = '14px "Consolas", "DejaVu Sans Mono", monospace';
     ctx.textAlign = "center";
-    wrapped.slice(0, 3).forEach((ln, idx) => {
-      const col = MSG_COLORS[(idx + Math.floor(tNow * 4)) % MSG_COLORS.length];
+    wrapped.forEach((ln, idx) => {
+      const col = MSG_COLORS[idx % MSG_COLORS.length];
       ctx.fillStyle = col;
-      ctx.fillText(ln + (idx === wrapped.length - 1 && hi < msg.length ? "_" : ""), W / 2, baseY + 18 + idx * 22);
+      const isTyping = idx === wrapped.length - 1 && hi < msg.length;
+      ctx.fillText(ln + (isTyping ? "_" : ""), W / 2, baseY + 14 + idx * 21);
     });
     ctx.restore();
   } else if (!clicked) {
@@ -1451,24 +1447,25 @@ function drawHUD(tNow, clicked, dt) {
     ctx.fillText("sealed · click the heart to open", W / 2, baseY + 30);
   }
 
-  // Footer status & keyboard controls
+  // Footer status & keyboard controls positioned at the bottom of the canvas
+  const footerY = H - 56;
   ctx.strokeStyle = "rgb(38, 38, 44)";
   ctx.beginPath();
-  ctx.moveTo(14, baseY + 94);
-  ctx.lineTo(W - 14, baseY + 94);
+  ctx.moveTo(14, footerY - 14);
+  ctx.lineTo(W - 14, footerY - 14);
   ctx.stroke();
 
-  ctx.font = '13px "Consolas", "DejaVu Sans Mono", monospace';
+  ctx.font = '12px "Consolas", "DejaVu Sans Mono", monospace';
   ctx.textAlign = "center";
-  ctx.fillStyle = "rgb(115, 115, 125)";
-  ctx.fillText(SIGNATURE, W / 2, baseY + 114);
+  ctx.fillStyle = "rgb(135, 135, 145)";
+  ctx.fillText(SIGNATURE, W / 2, footerY + 4);
 
   if (clicked) {
     ctx.fillStyle = !spinOn ? "#c5ed77" : "rgb(155, 165, 160)";
     const statusHint = !spinOn
       ? "PAUSED · hover over any flower to see its meaning · space: resume"
-      : "space: pause & inspect flowers  ·  +/-: speed  ·  r: reverse  ·  n: next note";
-    ctx.fillText(statusHint, W / 2, baseY + 138);
+      : "space: pause & inspect flowers  ·  +/-: speed  ·  r: reverse";
+    ctx.fillText(statusHint, W / 2, footerY + 26);
   }
 }
 
