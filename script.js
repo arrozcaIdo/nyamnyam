@@ -3,7 +3,7 @@ const W = 760, H = 1280;
 const CW = 7, CH = 13;
 const COLS = Math.floor(W / CW); // 108
 const ROWS = Math.floor(H / CH); // 98
-const VIEW_ROWS = 64;            // Upper stage height so the full message fits cleanly below
+const VIEW_ROWS = 68; // Was 64    // Was 82 — gives ~360px of clean room below the bouquet
 const OX = Math.floor((W - COLS * CW) / 2);
 const OY = 4;
 
@@ -11,7 +11,7 @@ const TO_NAME = "You";
 const CELEBRATION_TEXT = "HAPPY 2ND!!!";
 const SIGNATURE = "HAPPY TWO MONTHS WITH YOU! Here's to more months of love and happiness together. nyam!";
 const MESSAGES = [
-  "Happy 2nd!! being #broke, i knew na i couldn't get you fresh flowers this time.\nI hope na you like this virtual bouquet hehehe. I love you!\nI love YOU. YOU YOU YOU. everything about you.\npano ako di maf-fall sayo kung apaka sweet mo, caring, at maeffort!\nikaw ah! i love spending time with you. kahit presence mo lang masaya na ako.\nalam kong lagi mo tinatanong tas sagot ko lng din lagi 'syempre, baby kita. ikaw na yan e' BUT I DOOO MEAN THAT!\nlike, ikaw na yan!!! what is there not to like and love about my babybaby.\nparang ambilis lang ng dalawang buwan. here's to many many manyy more pa hehehe.\ni LOVE YOUU!!!!"
+  "Happy 2nd!! being #broke, i knew na i couldn't get you fresh flowers this time. I hope na you like this virtual bouquet hehehe. I love you! I love YOU. YOU YOU YOU. everything about you. pano ako di maf-fall sayo kung apaka sweet mo, caring, at maeffort! ikaw ah! i love spending time with you. kahit presence mo lang masaya na ako. alam kong lagi mo tinatanong tas sagot ko lng din lagi 'syempre, baby kita. ikaw na yan e' BUT I DOOO MEAN THAT! like, ikaw na yan!!! what is there not to like and love about my babybaby. angsaya ko lagi kapag kasama kita. i love how you think and view the world. i love how thoughtful you are with me and your friends! i love kung pano ka manlambing at magpalambing, kung pano ka tumakbo papunta sakin kapag matagal tayo di nagkita. ramdam ko lagi na gusto mo tlga akong makasama, na gusto mo tlga ako. i love you and tbh words alone cannot encapsulate exactly ung nararamdaman ko sayo. i just love YOU. parang ambilis lang ng dalawang buwan no? here's to many many manyy more pa hehehe.i LOVE YOUU!!!! NYAMNYAM!!!!"
 ];
 
 // Envelope & Transition Timings
@@ -25,7 +25,7 @@ const INV_2PI = 1.0 / (2.0 * Math.PI);
 const AMBIENT = 0.36;
 const CAM_DIST = 4.6;
 const TILT_BASE = 0.26;
-const BOUQUET_SCALE = 26.5;
+const BOUQUET_SCALE = 26.0;      // Was 30.5
 
 const _L = [-0.45, 0.6, 0.66];
 const _Ln = Math.hypot(..._L);
@@ -118,9 +118,10 @@ const CONFETTI_CHARS = ["*", "+", "·", "✦", "▪", "~", "°", "♥"];
 const HEART = "♥";
 
 // Envelope Dimensions
-const EC = Math.floor(COLS / 2);
-const ER = 34;
-const EW = 38;
+// Envelope Dimensions
+const EC = (COLS - 1) / 2; // 53.5
+const ER = 36;             // Vertically balanced in the upper/middle stage
+const EW = 37.5;           // Exact half-integer width so left & right borders match symmetrically
 const EH = 15;
 const TIP = 0.58;
 
@@ -1148,7 +1149,7 @@ function drawBouquet3D(tNow, dt, ang) {
   const ct = Math.cos(tilt), st = Math.sin(tilt);
   const cx = COLS / 2;
   // Centered vertically between the lowered header and the message block below
-  const cy = 6.5 + (TOP_Y - PIVOT_Y) * scale;
+const cy = 15.5 + (TOP_Y - PIVOT_Y) * scale; // Was 6.5 + ...
   const cam = { ca, sa, ct, st, cx, cy, sxs, scale };
 
   const project = (x, y, z) => {
@@ -1219,7 +1220,7 @@ let isHoveringHeart = false;
 
 let ang = 0.0;
 let spinOn = true;
-let spinMul = 1.0;
+let spinMul = 0.45; // Was 1.0 — slows the default rotation to ~45% speed
 let msgIdx = 0;
 let msgStart = 0;
 
@@ -1227,7 +1228,7 @@ let mouseCanvasX = 0;
 let mouseCanvasY = 0;
 let hoveredFlower = null;
 
-const heartCx = OX + EC * CW + CW / 2;
+const heartCx = OX + EC * CW + CW / 2; // Already lands at exact pixel 380 (760 / 2)!
 const heartCy = OY + (ER + 1.5) * CH;
 
 function getCanvasCoords(clientX, clientY) {
@@ -1268,13 +1269,34 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 canvas.addEventListener("pointerdown", (e) => {
-  if (clickTime !== null) return;
   const [cx, cy] = getCanvasCoords(e.clientX, e.clientY);
-  if (Math.hypot((cx - heartCx) / 115, (cy - heartCy) / 100) <= 1.35) {
-    clickTime = performance.now();
-    msgStart = 2.4;
-    canvas.style.cursor = "default";
-    spawnConfettiBurst();
+  mouseCanvasX = cx;
+  mouseCanvasY = cy;
+
+  // 1. Sealed state: open the heart
+  if (clickTime === null) {
+    if (Math.hypot((cx - heartCx) / 115, (cy - heartCy) / 100) <= 1.35) {
+      clickTime = performance.now();
+      msgStart = 2.4;
+      canvas.style.cursor = "default";
+      spawnConfettiBurst();
+    }
+    return;
+  }
+
+  // 2. Opened state: check if tapping a flower
+  const col = Math.floor((cx - OX) / CW);
+  const row = Math.floor((cy - OY) / CH);
+  const fid = (row >= 0 && row < VIEW_ROWS && col >= 0 && col < COLS) ? flowerIdBuf[row][col] : -1;
+
+  if (fid !== -1) {
+    // Tapping any flower pauses and shows its meaning
+    spinOn = false;
+    hoveredFlower = flowerById.get(fid) || null;
+  } else {
+    // Tapping empty space toggles pause/resume and clears tooltip
+    spinOn = !spinOn;
+    if (spinOn) hoveredFlower = null;
   }
 });
 
@@ -1304,9 +1326,8 @@ window.addEventListener("keydown", (e) => {
 
 // Respects explicit \n line breaks while wrapping long lines cleanly
 function wrapText(text, maxChars) {
-  const paragraphs = text.split("\n");
   const lines = [];
-  for (const para of paragraphs) {
+  for (const para of text.split("\n")) {
     const words = para.trim().split(/\s+/);
     let line = "";
     for (const w of words) {
@@ -1416,19 +1437,19 @@ function drawHUD(tNow, clicked, dt) {
     ctx.fillStyle = "#c5ed77";
     ctx.shadowColor = "rgba(197, 237, 119, 0.65)";
     ctx.shadowBlur = 12;
-    ctx.fillText("To my special girl,", W / 2, 44);
+ ctx.fillText("To my special girl,", W / 2, 160); // Was 44F
+ const baseY = 66 * CH; // Keeps your letter starting at y = 872px right under the stems
     ctx.restore();
   }
 
   // Reading-speed typewriter reveal that stays permanently once complete (no reset)
-  if (clicked && dt >= 2.4) {
+if (clicked && dt >= 2.4) {
     const tt = Math.max(0, dt - msgStart);
     const msg = MESSAGES[msgIdx];
-    const charsPerSec = 16.0;
-    const hi = Math.min(msg.length, Math.floor(tt * charsPerSec));
+    const hi = Math.min(msg.length, Math.floor(tt * 16.0)); // Reading speed (~190 WPM)
 
     const visibleSlice = msg.slice(0, hi);
-    const wrapped = wrapText(visibleSlice, 78);
+    const wrapped = wrapText(visibleSlice, 76);
 
     ctx.save();
     ctx.font = '14px "Consolas", "DejaVu Sans Mono", monospace';
@@ -1440,13 +1461,12 @@ function drawHUD(tNow, clicked, dt) {
       ctx.fillText(ln + (isTyping ? "_" : ""), W / 2, baseY + 14 + idx * 21);
     });
     ctx.restore();
-  } else if (!clicked) {
-    ctx.font = '15px "Consolas", "DejaVu Sans Mono", monospace';
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ff75a0";
-    ctx.fillText("sealed · click the heart to open", W / 2, baseY + 30);
-  }
-
+ } else if (!clicked) {
+  ctx.font = '15px "Consolas", "DejaVu Sans Mono", monospace';
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ff75a0";
+  ctx.fillText("sealed · tap the heart to open", W / 2, (ER + EH + 5) * CH);
+}
   // Footer status & keyboard controls positioned at the bottom of the canvas
   const footerY = H - 56;
   ctx.strokeStyle = "rgb(38, 38, 44)";
@@ -1462,9 +1482,9 @@ function drawHUD(tNow, clicked, dt) {
 
   if (clicked) {
     ctx.fillStyle = !spinOn ? "#c5ed77" : "rgb(155, 165, 160)";
-    const statusHint = !spinOn
-      ? "PAUSED · hover over any flower to see its meaning · space: resume"
-      : "space: pause & inspect flowers  ·  +/-: speed  ·  r: reverse";
+const statusHint = !spinOn
+  ? "PAUSED · tap or hover any flower for its meaning · tap empty space to resume"
+  : "tap any flower to inspect  ·  space: pause  ·  +/-: speed  ·  r: reverse";
     ctx.fillText(statusHint, W / 2, footerY + 26);
   }
 }
