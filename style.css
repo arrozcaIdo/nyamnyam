@@ -1,0 +1,33 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #050507;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: "Consolas", "DejaVu Sans Mono", "Courier New", monospace;
+}
+
+#stage-wrap {
+  position: relative;
+  height: 100vh;
+  max-height: 1280px;
+  aspect-ratio: 760 / 1280;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000;
+  box-shadow: 0 0 40px rgba(255, 135, 195, 0.16);
+}
